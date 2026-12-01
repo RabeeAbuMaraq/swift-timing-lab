@@ -70,8 +70,13 @@ public enum LRCParser {
             let text = remaining.trimmingCharacters(in: .whitespaces)
             cues.append(contentsOf: starts.map { LyricLine(timeMS: $0, text: text) })
         }
-        let adjusted = cues.map { LyricLine(timeMS: max(0, $0.timeMS - offset), text: $0.text) }
-        return LyricTimeline(lines: adjusted).lines
+        let adjusted = LyricTimeline(lines: cues).lines.map {
+            LyricLine(timeMS: $0.timeMS - offset, text: $0.text)
+        }
+        let future = adjusted.drop(while: { $0.timeMS < 0 })
+        guard let lastPast = adjusted.prefix(while: { $0.timeMS < 0 }).last,
+              future.first?.timeMS != 0 else { return Array(future) }
+        return [LyricLine(timeMS: 0, text: lastPast.text)] + future
     }
 
     private static func milliseconds(_ tag: Substring) -> Int? {

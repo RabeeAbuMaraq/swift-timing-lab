@@ -78,3 +78,30 @@ import FoundationNetworking
     let acceptedInvalid = clock.accept(invalid)
     #expect(!acceptedInvalid)
 }
+
+@Test func offsetKeepsOnlyTheCueActiveAtTimelineStart() {
+    let timeline = LyricTimeline(lines: LRCParser.parse("""
+    [offset:+2000]
+    [00:00.500]Old cue
+    [00:01.000]Current cue
+    [00:01.000]السطر الحالي
+    [00:03.000]Next cue
+    """))
+    #expect(timeline.line(at: 0)?.text == "Current cue\nالسطر الحالي")
+    #expect(timeline.line(at: 1000)?.text == "Next cue")
+}
+
+@Test func silenceAndExactZeroOverrideOlderCues() {
+    let silence = LyricTimeline(lines: LRCParser.parse("""
+    [offset:+2000]
+    [00:00.500]Old cue
+    [00:01.000]
+    """))
+    #expect(silence.line(at: 0) == nil)
+    let exact = LyricTimeline(lines: LRCParser.parse("""
+    [offset:+2000]
+    [00:01.000]Old cue
+    [00:02.000]At zero
+    """))
+    #expect(exact.line(at: 0)?.text == "At zero")
+}
