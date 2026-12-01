@@ -10,7 +10,10 @@ Use Swift 6 or later, then run:
 
 ```sh
 swift test
+swift run timing-lab 3000 15000 18000
 ```
+
+The command prints the active cue at each supplied millisecond position using the original bilingual demo. At 15,000 ms it prints (silence).
 
 The tests cover bilingual cues at the same timestamp, empty cues between phrases, offsets, seeks, pauses, and stale playback samples.
 
